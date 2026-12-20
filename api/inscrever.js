@@ -1,17 +1,21 @@
 /**
  * POST /api/inscrever
  *
- * Recebe o formulário da isca "Peptídeos sem mistério" (peptideos.html),
- * valida e cria o contato na Brevo com CONFIRMAÇÃO DUPLA (todos os países).
- * O contato só entra na lista "Isca Peptídeos" (id 6) depois de clicar no
- * link do e-mail de confirmação.
+ * Recebe o formulário das iscas "Peptídeos sem mistério" (peptideos.html) e
+ * "Fototerapia sem mistério" (fototerapia.html), valida e cria o contato na
+ * Brevo com CONFIRMAÇÃO DUPLA (todos os países). O contato só entra na lista
+ * (id 6) depois de clicar no link do e-mail de confirmação.
+ *
+ * Campo oculto `isca`: "peptideos" (padrão) ou "fototerapia". Qualquer outro
+ * valor, ou campo ausente, é tratado como peptideos.
  *
  * Variáveis de ambiente (Vercel → Settings → Environment Variables):
  *   BREVO_API_KEY          chave de API da Brevo (obrigatória, nunca no código)
  *   BREVO_DOI_TEMPLATE_ID  id numérico do template de confirmação dupla (obrigatória)
  *   BREVO_DOI_REDIRECT     URL após o clique de confirmação
  *                          (padrão https://golightitup.com/peptideos-obrigada.html)
- *   BREVO_LIST_ID          opcional, padrão 6 (Isca Peptídeos)
+ *   BREVO_LIST_ID          opcional, padrão 6 (Isca Peptídeos), vale para as duas iscas
+ *   BREVO_DOI_TEMPLATE_ID_FOTO  opcional, padrão 27 (confirmação dupla da isca Fototerapia)
  *
  * Privacidade: nenhum log com e-mail, nome ou chave. Só códigos de status.
  */
@@ -19,12 +23,63 @@
 const BREVO_DOI_URL = "https://api.brevo.com/v3/contacts/doubleOptinConfirmation";
 const DEFAULT_REDIRECT = "https://golightitup.com/peptideos-obrigada.html";
 const DEFAULT_LIST_ID = 6;
+const FOTO_REDIRECT = "https://golightitup.com/fototerapia-obrigada.html";
+const FOTO_TEMPLATE_PADRAO = "27";
 
 const PAISES = new Set(["US", "CA", "MX", "PT", "EU", "JP", "AU", "NZ", "ASIA", "BR", "OUTRO"]);
 const INTERESSES = new Set(["cuidar_fase", "envelhecer_qv", "ciencia", "construir_algo"]);
 const EMAIL_RE = /^[^\s@<>()[\],;:"]+@[^\s@<>()[\],;:"]+\.[a-z]{2,}$/i;
 
 const ALLOWED_HOSTS = [/^golightitup\.com$/, /^www\.golightitup\.com$/, /\.vercel\.app$/, /^localhost(:\d+)?$/, /^127\.0\.0\.1(:\d+)?$/];
+
+// Configuração de cada isca. Lida a cada chamada (variáveis de ambiente em tempo de execução).
+function resolverIsca(value) {
+  return clean(value, 20).toLowerCase() === "fototerapia" ? "fototerapia" : "peptideos";
+}
+
+function configIsca(isca, env) {
+  const listId = parseInt(env.BREVO_LIST_ID || "", 10) || DEFAULT_LIST_ID;
+  if (isca === "fototerapia") {
+    return {
+      isca,
+      pagina: "/fototerapia.html",
+      origem: "Isca Fototerapia",
+      formulario: "golightitup.com/fototerapia",
+      templateId: parseInt(env.BREVO_DOI_TEMPLATE_ID_FOTO || FOTO_TEMPLATE_PADRAO, 10),
+      redirectionUrl: FOTO_REDIRECT,
+      listId,
+    };
+  }
+  return {
+    isca: "peptideos",
+    pagina: "/peptideos.html",
+    origem: "Isca Peptídeos",
+    formulario: "golightitup.com/peptideos",
+    templateId: parseInt(env.BREVO_DOI_TEMPLATE_ID || "", 10),
+    redirectionUrl: env.BREVO_DOI_REDIRECT || DEFAULT_REDIRECT,
+    listId,
+  };
+}
+
+function montarPayload(campos, cfg, now) {
+  const attributes = {
+    PAIS: campos.pais,
+    INTERESSE: campos.interesse,
+    ORIGEM: cfg.origem,
+    TRILHO: trilhoPara(campos.pais, campos.interesse),
+    CONSENTIMENTO: `Formulário ${cfg.formulario}, caixa marcada pela pessoa, confirmação dupla enviada · ${now.toISOString()}`,
+    DATA_CADASTRO: dataHojeNY(now),
+  };
+  if (campos.nome) attributes.FIRSTNAME = campos.nome;
+  if (campos.paisOutro) attributes.PAIS_OUTRO = campos.paisOutro;
+  return {
+    email: campos.email,
+    attributes,
+    includeListIds: [cfg.listId],
+    templateId: cfg.templateId,
+    redirectionUrl: cfg.redirectionUrl,
+  };
+}
 
 function clean(value, max) {
   if (typeof value !== "string") return "";
@@ -87,14 +142,14 @@ function wantsJson(req) {
   return accept.includes("application/json") || type.includes("application/json");
 }
 
-function reply(req, res, status, payload) {
+function reply(req, res, status, payload, pagina = "/peptideos.html") {
   if (wantsJson(req)) {
     res.status(status).json(payload);
     return;
   }
   // Envio sem JavaScript: volta para a página com a mensagem certa (âncora :target)
   const anchor = payload.ok ? "enviado" : "erro";
-  res.setHeader("Location", `/peptideos.html#${anchor}`);
+  res.setHeader("Location", `${pagina}#${anchor}`);
   res.status(303).end();
 }
 
@@ -133,10 +188,12 @@ async function handler(req, res) {
   }
 
   const body = readBody(req);
+  const cfg = configIsca(resolverIsca(body.isca), process.env);
+  const pagina = cfg.pagina;
 
   // Honeypot: campo invisível para pessoas. Robô preenche, recebe "sucesso" e nada é gravado.
   if (clean(body.empresa, 200)) {
-    reply(req, res, 200, { ok: true });
+    reply(req, res, 200, { ok: true }, pagina);
     return;
   }
 
@@ -147,34 +204,20 @@ async function handler(req, res) {
   const interesse = clean(body.interesse, 30);
   const consentiu = isChecked(body.consentimento);
 
-  if (!EMAIL_RE.test(email)) return reply(req, res, 400, { ok: false, erro: "email" });
-  if (!PAISES.has(pais)) return reply(req, res, 400, { ok: false, erro: "pais" });
-  if (!INTERESSES.has(interesse)) return reply(req, res, 400, { ok: false, erro: "interesse" });
-  if (!consentiu) return reply(req, res, 400, { ok: false, erro: "consentimento" });
+  if (!EMAIL_RE.test(email)) return reply(req, res, 400, { ok: false, erro: "email" }, pagina);
+  if (!PAISES.has(pais)) return reply(req, res, 400, { ok: false, erro: "pais" }, pagina);
+  if (!INTERESSES.has(interesse)) return reply(req, res, 400, { ok: false, erro: "interesse" }, pagina);
+  if (!consentiu) return reply(req, res, 400, { ok: false, erro: "consentimento" }, pagina);
 
   const apiKey = process.env.BREVO_API_KEY;
-  const templateId = parseInt(process.env.BREVO_DOI_TEMPLATE_ID || "", 10);
-  const redirectionUrl = process.env.BREVO_DOI_REDIRECT || DEFAULT_REDIRECT;
-  const listId = parseInt(process.env.BREVO_LIST_ID || "", 10) || DEFAULT_LIST_ID;
 
-  if (!apiKey || !Number.isInteger(templateId)) {
-    console.error("[inscrever] configuração ausente (BREVO_API_KEY ou BREVO_DOI_TEMPLATE_ID)");
-    return reply(req, res, 500, { ok: false, erro: "servidor" });
+  if (!apiKey || !Number.isInteger(cfg.templateId)) {
+    console.error(`[inscrever] configuração ausente (BREVO_API_KEY ou template da isca ${cfg.isca})`);
+    return reply(req, res, 500, { ok: false, erro: "servidor" }, pagina);
   }
 
-  const now = new Date();
-  const attributes = {
-    PAIS: pais,
-    INTERESSE: interesse,
-    ORIGEM: "Isca Peptídeos",
-    TRILHO: trilhoPara(pais, interesse),
-    CONSENTIMENTO: `Formulário golightitup.com/peptideos, caixa marcada pela pessoa, confirmação dupla enviada · ${now.toISOString()}`,
-    DATA_CADASTRO: dataHojeNY(now),
-  };
-  if (nome) attributes.FIRSTNAME = nome;
-  if (paisOutro) attributes.PAIS_OUTRO = paisOutro;
-
-  const payload = { email, attributes, includeListIds: [listId], templateId, redirectionUrl };
+  const payload = montarPayload({ email, nome, pais, paisOutro, interesse }, cfg, new Date());
+  const attributes = payload.attributes;
 
   try {
     let result = await chamarBrevo(apiKey, payload);
@@ -185,19 +228,22 @@ async function handler(req, res) {
       result = await chamarBrevo(apiKey, payload);
     }
 
-    if (result.ok) return reply(req, res, 200, { ok: true });
+    if (result.ok) return reply(req, res, 200, { ok: true }, pagina);
 
     console.error(`[inscrever] Brevo respondeu ${result.status} ${result.code || ""}`.trim());
     if (result.status === 400 && /email/i.test(String(result.message || ""))) {
-      return reply(req, res, 400, { ok: false, erro: "email" });
+      return reply(req, res, 400, { ok: false, erro: "email" }, pagina);
     }
-    return reply(req, res, 502, { ok: false, erro: "servidor" });
+    return reply(req, res, 502, { ok: false, erro: "servidor" }, pagina);
   } catch (err) {
     console.error(`[inscrever] falha de rede ao chamar a Brevo: ${err && err.name}`);
-    return reply(req, res, 502, { ok: false, erro: "servidor" });
+    return reply(req, res, 502, { ok: false, erro: "servidor" }, pagina);
   }
 }
 
 module.exports = handler;
 module.exports.trilhoPara = trilhoPara;
 module.exports.dataHojeNY = dataHojeNY;
+module.exports.resolverIsca = resolverIsca;
+module.exports.configIsca = configIsca;
+module.exports.montarPayload = montarPayload;

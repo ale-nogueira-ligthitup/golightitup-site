@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Fototerapia sem mistério | Light It Up</title>
+<meta name="theme-color" content="#FAF4EA" />
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/favicon.svg" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --luz: #FAF4EA;
+    --creme: #FFFBF4;
+    --brasa: #211436;
+    --tinta: #35293F;
+    --ouro: #F5B13C;
+    --ember: #FF6A2B;
+    --ember-ink: #DB551C;
+    --chama: linear-gradient(165deg, #FF6A2B 0%, #F5B13C 100%);
+    --tinta-dim: rgba(53, 41, 63, 0.78);
+    --tinta-faint: rgba(33, 20, 54, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    background-color: var(--luz);
+    color: var(--tinta);
+    font-family: "Mulish", "Segoe UI", sans-serif;
+    font-size: 1.04rem;
+    line-height: 1.75;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -12%, rgba(245, 177, 60, 0.26) 0%, rgba(245, 177, 60, 0) 60%),
+      radial-gradient(ellipse 70% 50% at 12% 8%, rgba(255, 106, 43, 0.09) 0%, rgba(255, 106, 43, 0) 55%);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.55;
+    background-image:
+      linear-gradient(var(--tinta-faint) 1px, transparent 1px),
+      linear-gradient(90deg, var(--tinta-faint) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, #000 0%, transparent 65%);
+            mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, #000 0%, transparent 65%);
+  }
+
+  .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 18px; }
+
+  a { color: var(--ember-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover { color: var(--brasa); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; border-radius: 6px; }
+
+  .flame-svg { display: block; }
+  .flame-glow { filter: drop-shadow(0 6px 18px rgba(255, 106, 43, 0.28)); }
+
+  /* ---------- TOPO ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0 6px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--brasa); }
+  .brand-name { font-family: "Fraunces", Georgia, serif; font-weight: 500; font-size: 1.12rem; letter-spacing: -0.01em; }
+  .print-btn {
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--brasa);
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(33, 20, 54, 0.16);
+    background: rgba(255, 255, 255, 0.65);
+    cursor: pointer;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+    white-space: nowrap;
+  }
+  .print-btn:hover { transform: scale(1.02); border-color: var(--ouro); }
+  .brand-name { white-space: nowrap; }
+  @media (max-width: 400px) {
+    .brand-name { font-size: 1.02rem; }
+    .print-btn { font-size: 0.76rem; padding: 7px 11px; }
+  }
+
+  /* ---------- CABEÇALHO DO GUIA ---------- */
+  .guide-head { padding: 26px 0 22px; }
+  .guide-head h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(2.2rem, 9vw, 3.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    background: var(--chama);
+    -webkit-background-clip: text;
+            background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--ember-ink);
+    padding-bottom: 0.06em;
+  }
+  .guide-head .dek {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(1.12rem, 4.2vw, 1.34rem);
+    line-height: 1.45;
+    color: var(--brasa);
+    margin-top: 14px;
+  }
+  .guide-head .meta { margin-top: 12px; font-size: 0.9rem; font-style: italic; color: var(--tinta-dim); }
+
+  /* ---------- CORPO ---------- */
+  .sheet {
+    background: var(--creme);
+    border: 1px solid rgba(33, 20, 54, 0.06);
+    border-radius: 24px;
+    padding: 28px 20px;
+    box-shadow: 0 22px 55px rgba(33, 20, 54, 0.08), 0 2px 8px rgba(33, 20, 54, 0.04);
+  }
+  .intro { font-size: 1.08rem; color: var(--brasa); }
+
+  .block { padding-top: 26px; margin-top: 26px; border-top: 1px solid rgba(33, 20, 54, 0.08); }
+  .block h2 {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(1.28rem, 5vw, 1.55rem);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--brasa);
+    margin-bottom: 10px;
+  }
+  .block h2 .n {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #2a1405;
+    background: var(--chama);
+    transform: translateY(-2px);
+  }
+  .block p + p { margin-top: 12px; }
+  .block strong { color: var(--brasa); font-weight: 800; }
+
+  .source { font-size: 0.84rem; font-style: italic; color: var(--tinta-dim); line-height: 1.6; }
+  .block p.source { margin-top: 14px; }
+
+  .filters { display: grid; gap: 12px; }
+  .filters p {
+    margin: 0 !important;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(33, 20, 54, 0.07);
+  }
+
+  .pocket {
+    padding: 18px 18px;
+    border-radius: 18px;
+    background: linear-gradient(165deg, rgba(255, 106, 43, 0.08) 0%, rgba(245, 177, 60, 0.13) 100%);
+    border: 1px solid rgba(245, 177, 60, 0.38);
+  }
+  .pocket p:first-child { font-family: "Fraunces", Georgia, serif; font-size: 1.16rem; line-height: 1.5; color: var(--brasa); }
+
+  .note {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-left: 3px solid var(--ember);
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 0 14px 14px 0;
+  }
+  .disclaimer-inline { font-size: 0.86rem; font-style: italic; color: var(--tinta-dim); }
+
+  /* ---------- RODAPÉ ---------- */
+  footer { text-align: center; padding: 30px 0 46px; font-size: 0.86rem; color: var(--tinta-dim); line-height: 1.6; }
+  footer .foot-flame { margin: 0 auto 10px; }
+  footer p + p { margin-top: 6px; }
+  footer .who { color: var(--brasa); font-weight: 700; }
+  footer .hashtag { color: var(--ember-ink); font-weight: 700; white-space: nowrap; }
+
+  @media (min-width: 560px) {
+    .wrap { padding: 0 28px; }
+    .sheet { padding: 40px 40px; }
+  }
+
+  /* ---------- IMPRESSÃO ---------- */
+  @page { size: A4; margin: 16mm 15mm; }
+  @media print {
+    body { background: #fff; color: #222; font-size: 10.5pt; line-height: 1.55; }
+    body::before, body::after { display: none; }
+    .print-btn, .no-print { display: none !important; }
+    .wrap { max-width: none; padding: 0; }
+    .topbar { padding: 0 0 4mm; }
+    .guide-head { padding: 0 0 4mm; }
+    .guide-head h1 { font-size: 26pt; -webkit-text-fill-color: #DB551C; background: none; color: #DB551C; }
+    .guide-head .dek { font-size: 13pt; }
+    .sheet { box-shadow: none; border: 0; padding: 0; background: #fff; border-radius: 0; }
+    .block { margin-top: 5mm; padding-top: 5mm; break-inside: avoid; page-break-inside: avoid; }
+    .block h2 { font-size: 13.5pt; break-after: avoid; page-break-after: avoid; }
+    .block h2 .n, .takeaways .num { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .filters p, .note, .pocket { background: #fff; border: 1px solid #ddd; }
+    .source { font-size: 8.5pt; }
+    a { color: #222; text-decoration: none; }
+    footer { padding: 6mm 0 0; border-top: 1px solid #ddd; margin-top: 6mm; font-size: 8.5pt; color: #444; }
+    .flame-glow { filter: none; }
+  }
+
+  /* ---------- EXTRAS DO GUIA DE FOTOTERAPIA ---------- */
+  .colors { list-style: none; display: grid; gap: 10px; margin: 14px 0 12px; }
+  .colors li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(33, 20, 54, 0.07);
+  }
+  .colors .sw { flex: none; width: 14px; height: 14px; border-radius: 50%; margin-top: 7px; box-shadow: 0 0 0 3px rgba(255,255,255,0.9); }
+  .sw-azul { background: #3B6FE0; }
+  .sw-amarela { background: #F5C33C; }
+  .sw-vermelha { background: #E0352B; }
+  .sw-infra { background: linear-gradient(135deg, #7A1020 0%, #2A0A12 100%); }
+  .quote {
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: rgba(33, 20, 54, 0.04);
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.1rem;
+    line-height: 1.55;
+    color: var(--brasa);
+  }
+  .next {
+    margin-top: 18px;
+  }
+  .next-btn {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 13px 22px;
+    border-radius: 999px;
+    background: var(--chama);
+    color: #2a1405;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(255, 106, 43, 0.22);
+    transition: transform 0.25s ease;
+  }
+  .next-btn:hover { color: #2a1405; transform: scale(1.02); }
+  @media print {
+    .colors li, .quote { background: #fff; border: 1px solid #ddd; }
+    .colors .sw { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .next-btn { background: none; box-shadow: none; padding: 0; color: #222; text-decoration: underline; }
+    .next-btn::after { content: " (" attr(href) ")"; font-weight: 400; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="chamaGrad" x1="0" y1="1" x2="0.35" y2="0">
+      <stop offset="0%" stop-color="#FF6A2B" />
+      <stop offset="100%" stop-color="#F5B13C" />
+    </linearGradient>
+    <g id="flameMark">
+      <path d="M50 3 C 58 20, 74 30, 74 52 C 74 66, 64 76, 50 76 C 36 76, 26 66, 26 52 C 26 40, 34 34, 39 40 C 41 30, 46 22, 50 3 Z" fill="url(#chamaGrad)" />
+      <path d="M50 34 C 55 44, 60 50, 60 58 C 60 65, 55 70, 50 70 C 45 70, 40 65, 40 58 C 40 52, 44 49, 47 52 C 48 46, 49 41, 50 34 Z" fill="#FAF4EA" opacity="0.95" />
+      <path d="M50 66 C 40 66, 33 73, 33 82 C 33 91, 40 98, 50 98 C 60 98, 67 91, 67 82 C 67 76, 63 71, 58 69" fill="none" stroke="url(#chamaGrad)" stroke-width="7" stroke-linecap="round" />
+    </g>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="topbar">
+    <span class="brand">
+      <svg class="flame-svg flame-glow" width="28" height="34" viewBox="0 0 100 100" aria-hidden="true">
+        <use href="#flameMark" xlink:href="#flameMark" />
+      </svg>
+      <span class="brand-name">Light It Up</span>
+    </span>
+    <button class="print-btn" type="button" onclick="window.print()">Imprimir ou salvar em PDF</button>
+  </header>
+
+  <main>
+    <header class="guide-head">
+      <h1>Fototerapia sem mistério</h1>
+      <p class="dek">O que é, por que a luz interessa tanto à ciência e como a LifeWave trabalha com a luz do seu próprio corpo. Um guia em português para quem mora fora do Brasil.</p>
+      <p class="meta">Leitura de 6 minutos · por Alê Nogueira</p>
+    </header>
+
+    <article class="sheet">
+      <p class="intro">Red light, light therapy, photobiomodulation. Em inglês, a luz virou assunto de podcast, de consultório e de conversa no trabalho. E quase ninguém para e explica, em português, o que isso quer dizer. Este guia faz exatamente isso: sem jargão e sem promessa.</p>
+
+      <section class="block">
+        <h2><span class="n">1</span><span>Uma das ideias mais antigas da saúde</span></h2>
+        <p>Muito antes de existir laboratório, civilizações antigas já levavam pessoas ao sol de propósito. A intuição de que a luz faz diferença no corpo é uma das mais antigas da história humana.</p>
+        <p>Em 1903, a ciência deu nome e sobrenome a essa intuição: o médico <strong>Niels Finsen</strong>, que trabalhava na Dinamarca, recebeu o <strong>Prêmio Nobel de Medicina</strong> pelo tratamento de uma doença de pele grave da época com luz concentrada.</p>
+        <p>Hoje existem <strong>dezenas de milhares de estudos</strong> publicados sobre o uso da luz em saúde. O ramo que estuda como a luz conversa com as células tem um nome comprido: <strong>fotobiomodulação</strong>. Foto é luz, bio é vida, modulação é ajuste. Luz que ajusta, não luz que manda.</p>
+        <p>Fototerapia, no fim das contas, é isso: usar a luz como tecnologia de apoio ao bem-estar.</p>
+      </section>
+
+      <section class="block">
+        <h2><span class="n">2</span><span>Cada cor de luz é uma ferramenta diferente</span></h2>
+        <p>A luz é feita de várias cores, e cada cor tem um comprimento de onda diferente. Na pele, isso muda tudo: algumas cores ficam na superfície, outras chegam mais fundo. Por isso os pesquisadores estudam cada uma para finalidades diferentes.</p>
+        <ul class="colors">
+          <li><span class="sw sw-azul" aria-hidden="true"></span><span><strong>Azul:</strong> fica nas camadas mais superficiais. É estudada há décadas e usada em hospitais. Costuma ser associada ao combate a bactérias da pele.</span></li>
+          <li><span class="sw sw-amarela" aria-hidden="true"></span><span><strong>Amarela:</strong> fica perto da superfície, como a azul, e aparece ligada à saúde e ao viço geral da pele.</span></li>
+          <li><span class="sw sw-vermelha" aria-hidden="true"></span><span><strong>Vermelha:</strong> chega um pouco mais fundo e é uma das cores mais estudadas na fotobiomodulação, principalmente para a aparência da pele, linhas finas e sinais do tempo.</span></li>
+          <li><span class="sw sw-infra" aria-hidden="true"></span><span><strong>Infravermelha:</strong> vem logo depois do vermelho, fora do alcance dos olhos. É a mais estudada para processos mais profundos: equilíbrio da resposta inflamatória, apoio à recuperação de tecidos e circulação. É também a mais importante para este guia, por um motivo que surpreende quase todo mundo.</span></li>
+        </ul>
+        <p>Repare no verbo: "é estudada". Estudo não é promessa.</p>
+      </section>
+
+      <section class="block">
+        <h2><span class="n">3</span><span>Você está emitindo luz agora</span></h2>
+        <p>Parece poesia, mas é física. Todo corpo quente solta luz infravermelha, e o seu também. Aquele calor que você sente ao aproximar a mão do rosto, sem encostar, é em boa parte luz infravermelha sendo irradiada.</p>
+        <p>É por isso que as câmeras térmicas enxergam pessoas no escuro, em tons de vermelho e amarelo, sem nenhuma lâmpada acesa. Elas não captam luz visível. Captam a luz infravermelha que o corpo solta o tempo todo.</p>
+        <p>Guarde esta imagem: <strong>você é uma fonte de luz.</strong> Discreta, invisível aos olhos, mas real.</p>
+      </section>
+
+      <section class="block">
+        <h2><span class="n">4</span><span>A usina da célula, e por que a água importa</span></h2>
+        <p>Dentro de quase todas as células do corpo existem estruturas minúsculas chamadas <strong>mitocôndrias</strong>. Na escola, a gente aprende a chamá-las de usinas da célula, porque é ali que a célula produz a energia que usa para se manter, se reparar e se renovar.</p>
+        <p>É também ali que muitos pesquisadores da fotobiomodulação concentram a atenção. Uma das explicações mais estudadas é que certas cores de luz são captadas por estruturas dentro das mitocôndrias, e esse contato funciona como um sinal para a célula. A ciência ainda investiga os detalhes, e é por isso que se fala em "pode" e "estudos sugerem".</p>
+        <p>E a água? As células trabalham num ambiente de água, com minerais dissolvidos, os eletrólitos, como potássio, magnésio e sódio. Quase tudo o que acontece lá dentro depende desse meio. Por isso beber água ao longo do dia, em goles frequentes, é um dos hábitos mais simples e mais úteis de qualquer rotina de bem-estar.</p>
+        <p>E aqui está a ligação com a luz: com as células bem hidratadas e os eletrólitos em ordem, as mitocôndrias trabalham melhor, e a resposta ao estímulo da luz tende a ser melhor também. Nos primeiros dias de uso do adesivo, algumas pessoas relatam uma sensação de detox; beber água em goles frequentes ajuda a deixar essa fase mais leve.</p>
+      </section>
+
+      <section class="block">
+        <h2><span class="n">5</span><span>Aminoácidos, peptídeos e um recado chamado peptídeo de cobre</span></h2>
+        <p>Para entender a próxima parte, você precisa de três palavras. Pense nos <strong>aminoácidos</strong> como <strong>letras</strong>. Um <strong>peptídeo</strong> é uma <strong>palavra curta</strong>, feita com essas letras. Uma <strong>proteína</strong> é um <strong>texto longo</strong>. Mesmas letras, tamanhos diferentes.</p>
+        <p>Muitos peptídeos funcionam como <strong>recados</strong>: mensagens que uma célula manda para outra. Boa parte deles o seu corpo produz sozinho, todos os dias.</p>
+        <p>Um desses recados é o <strong>GHK-Cu</strong>, o <strong>peptídeo de cobre</strong>. G, H e K são três aminoácidos (glicina, histidina e lisina) e Cu é o símbolo químico do cobre. Ele foi descrito em 1973 pelo bioquímico Loren Pickart, que dedicou cinco décadas ao estudo dessa molécula e publicou dezenas de artigos revisados por outros cientistas. Ele percebeu que, quando adicionava a um tecido de fígado de uma pessoa mais velha uma substância presente no sangue de pessoas jovens, aquele tecido voltava a se comportar como tecido jovem. Essa substância era o GHK-Cu, que muita gente chama de molécula da juventude celular. O ponto mais importante: <strong>é um peptídeo que o seu próprio corpo produz.</strong></p>
+        <p>Estudos sugerem que ele participa de processos como a renovação saudável das células, uma resposta inflamatória mais equilibrada e a produção de colágeno, além de processos ligados a pele, cabelo, recuperação de tecidos, clareza mental e descanso. A literatura científica chega a associá-lo à atividade de milhares de genes. São funções que a pesquisa associa à molécula, não promessas do que vai acontecer com cada pessoa.</p>
+        <p>E um detalhe que explica muita coisa: por volta dos 20 anos, o corpo está no auge da produção de GHK-Cu, e depois ela cai com as décadas. Por volta dos 30, muita gente já perdeu mais da metade do que tinha no auge; aos 60, a queda é ainda maior. O envelhecimento tem muitos fatores, mas essa molécula é uma peça importante da história.</p>
+      </section>
+
+      <!--BLOCO6-->
+      <section class="block">
+        <h2><span class="n">6</span><span>A tecnologia da LifeWave: o patch é o interruptor</span></h2>
+        <p>Agora junte as peças: a luz, um corpo que emite luz infravermelha, células que respondem a sinais e um peptídeo que o corpo já produz.</p>
+        <p>A LifeWave foi fundada pelo inventor <strong>David Schmidt</strong>, que tem mais de 200 patentes ligadas à tecnologia e à fototerapia. Segundo a própria LifeWave, a tecnologia nasceu de uma pesquisa da qual ele participou a convite da <strong>Marinha dos Estados Unidos</strong>, que buscava uma forma de manter as tripulações de minissubmarinos alertas sem usar drogas nem estimulantes. Foi dessa pesquisa que nasceu o primeiro adesivo da LifeWave, o Energy Enhancer.</p>
+        <p>Segundo a descrição da própria LifeWave, dentro de cada adesivo existem <strong>cristais orgânicos</strong> organizados num padrão específico. Eles não têm bateria, não têm fio e não vão na tomada. Quando o adesivo está na pele, a luz infravermelha que o seu corpo emite chega a esses cristais, que refletem de volta comprimentos de onda específicos de luz. É um <strong>adesivo não transdérmico</strong>: nada atravessa a pele. Diferente de um adesivo de nicotina, que solta uma substância na corrente sanguínea, ele trabalha com luz. Cada adesivo da família tem um padrão de cristal diferente, desenhado para enviar um recado diferente ao corpo.</p>
+        <p class="quote">Pense no interruptor de uma lâmpada. Ele não tem luz dentro dele: a luz vem da instalação que já existe na casa. <strong>O patch é o interruptor. A luz é sua.</strong></p>
+        <p>É aqui que entra a tecnologia que eu apresento como Brand Partner Independente LifeWave: o <strong>X39</strong>.</p>
+        <p>O X39 é uma <strong>fototerapia patenteada</strong>. Um <strong>adesivo não transdérmico</strong> que <strong>estimula a pele com baixos níveis de luz</strong> e <strong>apoia a produção de peptídeo de cobre</strong> pelo próprio corpo. <strong>Sem medicamentos e sem estimulantes.</strong></p>
+        <p>O X39 original é vendido pelo site oficial da LifeWave, e a disponibilidade varia por país. Anúncio em marketplace não é canal oficial.</p>
+        <p class="disclaimer-inline">Conteúdo educativo. Não substitui orientação médica. Resultados variam. #LifeWaveIndependentBrandPartner</p>
+        <div class="note">
+          <p><strong>Para quem mora fora do Brasil:</strong> se você quer saber se o X39 combina com a sua rotina, responda o e-mail em que recebeu este guia. As respostas chegam direto para mim.</p>
+        </div>
+        <!-- ATENÇÃO: /fototerapia.html (página de captura nova) precisa existir antes de este guia circular. Ver wiki/products/isca-fototerapia.md, Parte 3. -->
+        <p class="disclaimer-inline" style="margin-top:14px">A LifeWave não atua no Brasil, por isso este convite é só para quem mora fora do Brasil. Se este guia chegou até você por outra pessoa, peça o seu em <a href="https://golightitup.com/fototerapia.html">golightitup.com</a>.</p>
+      </section>
+      <!--/BLOCO6-->
+
+      <section class="block">
+        <h2><span class="n">7</span><span>Três filtros e o seu médico em primeiro lugar</span></h2>
+        <div class="filters">
+          <p><strong>Filtro 1. Promessa grande demais é sinal de alerta.</strong> Cura, resultado garantido, mudança da noite para o dia. Ciência séria fala em "pode", "apoia", "está sendo estudado".</p>
+          <p><strong>Filtro 2. Pergunte a fonte.</strong> Quem disse? Onde foi publicado? Quando? Se ninguém sabe responder, é opinião, não informação.</p>
+          <p><strong>Filtro 3. Seu médico vem primeiro.</strong> Antes de colocar qualquer novidade na sua rotina de saúde, converse com seu médico, principalmente se você usa medicamentos. E nunca interrompa um tratamento por conta própria.</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2><span class="n">8</span><span>Resumo de bolso e a próxima leitura</span></h2>
+        <div class="pocket">
+          <p>A luz é uma das ferramentas mais antigas e mais estudadas da saúde. Você emite luz infravermelha. Suas células têm usinas e trabalham na água. Aminoácidos são letras, peptídeos são palavras. E o patch é o interruptor: a luz é sua.</p>
+        </div>
+        <div class="next">
+          <p>Quer ir mais fundo no peptídeo de cobre? O guia <strong>"Peptídeos sem mistério"</strong> continua de onde este parou: o que são os peptídeos, por que o assunto explodiu nas buscas e como separar informação séria de promessa.</p>
+          <a class="next-btn" href="https://golightitup.com/guia-peptideos.html">Ler o guia Peptídeos sem mistério</a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <!--RODAPE-->
+  <footer>
+    <svg class="flame-svg flame-glow foot-flame" width="26" height="31" viewBox="0 0 100 100" aria-hidden="true">
+      <use href="#flameMark" xlink:href="#flameMark" />
+    </svg>
+    <p class="who">Alê Nogueira, Brand Partner Independente LifeWave · golightitup.com · <span class="hashtag">#LifeWaveIndependentBrandPartner</span></p>
+    <p>Conteúdo educativo. Não substitui orientação médica. Resultados variam. Converse com seu médico antes de mudar sua rotina de saúde.</p>
+  </footer>
+  <!--/RODAPE-->
+</div>
+
+</body>
+</html>

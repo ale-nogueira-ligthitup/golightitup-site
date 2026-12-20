@@ -48,3 +48,23 @@ Substitui a página antiga do GoDaddy Website Builder.
 `FIRSTNAME`, `PAIS` (US, CA, MX, PT, EU, JP, AU, NZ, ASIA, BR, OUTRO), `PAIS_OUTRO` (texto livre, só se existir na conta), `INTERESSE` (cuidar_fase, envelhecer_qv, ciencia, construir_algo), `ORIGEM` = "Isca Peptídeos", `TRILHO` (BRASIL se PAIS=BR; OPORTUNIDADE se construir_algo fora do Brasil; senão CLIENTE), `CONSENTIMENTO` (texto + data/hora ISO), `DATA_CADASTRO` (data de Orlando).
 
 Proteções: honeypot (`empresa`), checagem de origem, nenhum log com e-mail, nome ou chave. Sem JavaScript, o formulário nativo também funciona (volta para `#enviado` ou `#erro`).
+
+## Isca "Fototerapia sem mistério" (branch `isca-fototerapia`)
+Segunda porta de entrada, ao lado da isca de peptídeos (que continua no ar). Mesma lista na Brevo (6) e a mesma função `api/inscrever.js`.
+
+| Arquivo | O que é |
+|---|---|
+| `fototerapia.html` | Página de captura, cópia de `peptideos.html` com a copy da isca Fototerapia. Campo oculto `isca` = `fototerapia`. Não está linkada na `index.html` e não cita produto. |
+| `fototerapia-obrigada.html` | Página após o clique de confirmação (noindex). Sem menção à LifeWave, porque contatos do Brasil também caem aqui. |
+| `guia-fototerapia.html` | Guia versão A (noindex, sem link no site). |
+| `guia-fototerapia-b.html` | Guia versão B, para quem marcou Brasil: sem LifeWave, sem X39, sem hashtag. |
+
+Como a função separa as iscas (campo `isca`; ausente ou qualquer outro valor = `peptideos`, comportamento antigo intacto):
+
+| | `peptideos` | `fototerapia` |
+|---|---|---|
+| `ORIGEM` | Isca Peptídeos | Isca Fototerapia |
+| Template de confirmação dupla | `BREVO_DOI_TEMPLATE_ID` | `BREVO_DOI_TEMPLATE_ID_FOTO` (opcional, padrão `27`) |
+| Página após confirmar | `BREVO_DOI_REDIRECT` ou `peptideos-obrigada.html` | `fototerapia-obrigada.html` |
+| `CONSENTIMENTO` cita | golightitup.com/peptideos | golightitup.com/fototerapia |
+| Volta sem JavaScript | `/peptideos.html#enviado` ou `#erro` | `/fototerapia.html#enviado` ou `#erro` |
